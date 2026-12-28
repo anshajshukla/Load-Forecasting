@@ -40,7 +40,7 @@ every model used in the project, the learning log and the limits. The app uses a
 ### Put it online (free, Streamlit Community Cloud)
 
 1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
-2. Click **Create app** and choose: repository `anshajshuklaa/Load-Forecasting`, branch `main`,
+2. Click **Create app** and choose: repository `anshajshukla/Load-Forecasting`, branch `main`,
    main file `app/dashboard.py`, Python 3.11.
 3. Click **Deploy**. It installs `requirements.txt` and gives a public `https://<name>.streamlit.app` link.
    This project's deployment: https://loaddelhi.streamlit.app/
@@ -127,7 +127,7 @@ A test (`tests/test_daily.py`) fails if any feature for day d changes when energ
 | `learning/` | `changes.md` (learning log), `models.md` (every model used and what it taught), `analysis.md` (audit and results), `gaps.md` (fixes and open gaps), `research_roadmap.md` (path to a top-journal paper) |
 | `pipeline/forecast.py` | Tomorrow's forecast and live scoring (run daily by `.github/workflows/daily-forecast.yml`) |
 | `app/dashboard.py`, `app/views/`, `pipeline/live.py` | Streamlit app (entry point and its three pages); live data fetch and 7-day forecast |
-| `pipeline/sldc.py`, `pipeline/real.py` | Real hourly data: SLDC scraper (needs an Indian IP) and the all-real hourly path |
+| `pipeline/sldc.py`, `pipeline/sldc_daily.py`, `pipeline/real.py` | Real SLDC data (needs an Indian IP; setup in `docs/india_runner.md`): 5-minute scraper, daily second source, all-real hourly path |
 | `pipeline/features.py`, `train.py`, `legacy.py` | Leak-free hourly pipeline (legacy, mostly synthetic data; `PIPELINE.md`) |
 | `reports/` | Every reported number, written by scripts |
 | `load_forecast_new/` | Original project, superseded (synthetic data, leakage, hard-coded claims) |
@@ -136,4 +136,5 @@ A test (`tests/test_daily.py`) fails if any feature for day d changes when energ
 
 See `learning/gaps.md`. The main ones:
 * The real-data results are **daily energy only**. Hourly needs the SLDC scrape from an Indian IP.
-* 2026 was looked at before the final model size was chosen (on 2025 data), and this is disclosed. The live forecasts in `reports/live/` are the clean out-of-sample test from now on.
+* 2026 was looked at before the final model size was chosen (on 2025 data), and this is disclosed. The live forecasts in `reports/live/` are the clean out-of-sample test, but only the rows marked
+  `ex_ante=True` (from 22 Nov 2026): earlier rows were made on or after the target day because of Grid-India's reporting delay.
