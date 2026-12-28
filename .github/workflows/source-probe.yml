@@ -1,0 +1,18 @@
+name: source-probe
+# One-off check: can GitHub's runners reach Grid-India's own daily reports?
+on:
+  pull_request:
+    paths: [".github/workflows/source-probe.yml"]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          for u in https://grid-india.in/ https://grid-india.in/en/reports/daily-psp-report https://posoco.in/ https://posoco.in/reports/daily-reports/ https://webapi.grid-india.in/ https://report.grid-india.in/ https://www.delhisldc.org/; do
+            echo "== $u"
+            curl -sSL -m 40 -A "Mozilla/5.0" -o p.html -w "HTTP %{http_code}, %{size_download} bytes, final %{url_effective}\n" "$u" || echo FAILED
+            [ -s p.html ] && { grep -o "<title>[^<]*" p.html | head -1; grep -oiE "(https?:)?//[a-z0-9.-]*grid-india[a-z0-9./_?=&-]*|[a-z0-9_/.-]*\.(pdf|xlsx|xls)" p.html | sort -u | head -25; }
+            rm -f p.html
+          done
