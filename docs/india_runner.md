@@ -42,9 +42,16 @@ To go back to GitHub's own servers (no SLDC), delete the variable.
 
 ## 4. Keep it safe
 
-The repository is public. Only `daily-forecast` runs on this server (every other workflow uses GitHub's
-servers), and it never runs on pull requests. Also set **Settings → Actions → General → "Require approval
-for all external contributors"**, so nobody else's pull request can start a workflow without you.
+The repository is public, and GitHub warns that a pull request from a fork could edit a workflow to
+run code on a self-hosted runner. So:
+
+* Only `daily-forecast` uses this server, and it runs only on its schedule or when you click Run workflow,
+  never on pull requests. Every other workflow runs on GitHub's servers.
+* Set **Settings → Actions → General → Approval for running fork pull request workflows from contributors →
+  "Require approval for all external contributors"** (on older pages: "all outside collaborators"). Then no
+  one else's pull request can start any workflow until you approve it, so check any workflow change in a
+  stranger's pull request before you click Approve.
+* Keep nothing secret on the server: it needs no keys beyond the runner's own registration.
 
 ## 5. Check it
 
