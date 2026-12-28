@@ -39,7 +39,7 @@ from .features import WEATHER_COLS
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 LIVE_CSV = REPO_ROOT / "reports/live/forecasts.csv"
 COLUMNS = ["target_date", "made_at_utc", "days_ahead", "ex_ante", "pred", "lo80", "hi80", "lo95", "hi95",
-           "actual", "abs_pct_error"]
+           "actual", "abs_pct_error", "actual_source"]
 
 
 def is_ex_ante(made_at_utc: str, target_date: str) -> bool:
@@ -99,7 +99,26 @@ def forecast_tomorrow(df: pd.DataFrame, now_utc: datetime | None = None) -> dict
     return out
 
 
-def update_log(new: dict | None, df: pd.DataFrame, path: Path = LIVE_CSV) -> pd.DataFrame:
+def fill_from_sldc_file(path: Path = DAILY_CSV) -> list[str]:
+    """Add rescaled SLDC energy for days Grid-India hasn't reported yet (pipeline.sldc_daily).
+    Returns the filled dates. Grid-India values are never replaced."""
+    from .sldc_daily import DAILY_SLDC, FILLED, fill_from_sldc
+
+    if not DAILY_SLDC.exists():
+        return []
+    g = pd.read_csv(path, parse_dates=["date"]).set_index("date")["energy_mu"]
+    sl = pd.read_csv(DAILY_SLDC, parse_dates=["date"]).set_index("date")["sldc_energy_mu"]
+    out, filled = fill_from_sldc(g, sl)
+    if len(filled):
+        out.rename_axis("date").rename("energy_mu").reset_index().assign(
+            date=lambda d: d["date"].dt.date).to_csv(path, index=False)
+        filled.assign(date=filled["date"].dt.date).to_csv(FILLED, index=False)
+        print(f"filled {len(filled)} days from SLDC (ratio {filled['ratio'].iloc[0]})")
+    return [str(d.date()) for d in filled["date"]] if len(filled) else []
+
+
+def update_log(new: dict | None, df: pd.DataFrame, path: Path = LIVE_CSV,
+               sldc_days: frozenset[str] = frozenset()) -> pd.DataFrame:
     path.parent.mkdir(parents=True, exist_ok=True)
     log = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=COLUMNS)
     # Rows from before these columns existed were always 1 day after the last reported day.
@@ -108,12 +127,20 @@ def update_log(new: dict | None, df: pd.DataFrame, path: Path = LIVE_CSV) -> pd.
     log["ex_ante"] = [is_ex_ante(m, t) for m, t in zip(log["made_at_utc"], log["target_date"].astype(str))]
     if new and new["target_date"] not in set(log["target_date"].astype(str)):
         log = pd.concat([log, pd.DataFrame([new])], ignore_index=True)
+    if "actual_source" not in log:
+        log["actual_source"] = None
+    log["actual_source"] = log["actual_source"].astype(object)
+    log.loc[log["actual"].notna() & log["actual_source"].isna(), "actual_source"] = "grid-india"
     actual = df["energy_mu"]
     for i, row in log.iterrows():
-        d = pd.Timestamp(row["target_date"])
-        if pd.isna(row.get("actual")) and d in actual.index and pd.notna(actual[d]):
+        t = str(row["target_date"])
+        d = pd.Timestamp(t)
+        # Score once a value exists; re-score an SLDC-based score once Grid-India reports the day.
+        rescore = row.get("actual_source") == "sldc" and t not in sldc_days
+        if (pd.isna(row.get("actual")) or rescore) and d in actual.index and pd.notna(actual[d]):
             log.loc[i, "actual"] = actual[d]
             log.loc[i, "abs_pct_error"] = round(abs(row["pred"] - actual[d]) / actual[d] * 100, 2)
+            log.loc[i, "actual_source"] = "sldc" if t in sldc_days else "grid-india"
     log = log[COLUMNS].sort_values("target_date")
     log.to_csv(path, index=False)
     return log
@@ -126,6 +153,7 @@ def main(argv=None) -> None:
     a = p.parse_args(argv)
     if a.posoco_csv:
         print("daily rows:", refresh_daily(a.posoco_csv))
+    sldc_days = frozenset(fill_from_sldc_file())
     if not a.skip_weather:
         try:
             merge_weather(fetch_forecast_weather())
@@ -138,7 +166,7 @@ def main(argv=None) -> None:
     except ValueError as e:
         new = None
         print(f"::error::no forecast today: {e}")
-    log = update_log(new, df)  # earlier forecasts are scored even when today's forecast failed
+    log = update_log(new, df, sldc_days=sldc_days)  # earlier forecasts are scored even when today's forecast failed
     scored = log.dropna(subset=["actual"])
     clean = scored[scored["ex_ante"].astype(bool)]
     if len(scored):

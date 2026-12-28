@@ -69,7 +69,7 @@ def test_weather_outage_still_scores_and_fails_loudly(tmp_path, monkeypatch):
     log_path = tmp_path / "live.csv"
     orig = fc.update_log
     monkeypatch.setattr(fc, "fetch_forecast_weather", down)
-    monkeypatch.setattr(fc, "update_log", lambda new, df: orig(new, df, log_path))
+    monkeypatch.setattr(fc, "update_log", lambda new, df, **kw: orig(new, df, log_path, **kw))
 
     def no_weather_for_tomorrow(df):
         raise ValueError("no weather for tomorrow")

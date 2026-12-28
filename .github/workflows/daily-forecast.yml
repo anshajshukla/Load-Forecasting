@@ -10,7 +10,9 @@ permissions:
 concurrency: daily-forecast
 jobs:
   forecast:
-    runs-on: ubuntu-latest
+    # Set the repository variable FORECAST_RUNNER to a self-hosted runner's label (e.g. "india") to run in
+    # India, where delhisldc.org answers; without it the job runs on GitHub's servers and skips SLDC.
+    runs-on: ${{ vars.FORECAST_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -18,9 +20,14 @@ jobs:
       - run: pip install -r requirements-pipeline.txt
       - name: Fetch latest Grid-India daily data (Robbie Andrew's processed POSOCO reports)
         run: |
+          rm -rf /tmp/ra /tmp/posoco  # a self-hosted runner keeps /tmp between runs
           git clone -q --depth 1 --filter=blob:none --sparse https://github.com/robbieandrew/robbieandrew.github.io /tmp/ra
           git -C /tmp/ra sparse-checkout set india/data
           unzip -o -q /tmp/ra/india/data/POSOCO_data.zip -d /tmp/posoco
+      - name: Delhi SLDC daily energy (second source; needs a runner in India)
+        if: vars.FORECAST_RUNNER != ''
+        continue-on-error: true
+        run: python -m pipeline.sldc_daily
       - name: Refresh archive weather (last 30 days)
         # Not fatal: tomorrow's run covers the same window, and the forecast step can use stored weather.
         continue-on-error: true
@@ -35,5 +42,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports/live data/posoco/delhi_daily.csv data/weather/delhi_hourly.csv
+          [ -f data/sldc/daily.csv ] && git add data/sldc/daily.csv
+          [ -f data/sldc/filled_days.csv ] && git add data/sldc/filled_days.csv
           git diff --cached --quiet || git commit -m "Daily forecast $(date -u +%F)"
           git push
