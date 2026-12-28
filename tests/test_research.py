@@ -25,3 +25,19 @@ def test_dm_sign_and_power():
     assert stat < 0 and p < 1e-6
     _, p_same = dm_test(a, rng.permutation(a))
     assert p_same > 0.01
+
+
+def test_regional_demand_uses_only_yesterday(tmp_path, monkeypatch):
+    import research.variables as v
+    idx = pd.date_range("2024-01-01", periods=10)
+    r = pd.DataFrame(np.arange(80, dtype=float).reshape(10, 8) + 100, index=idx.rename("date"),
+                     columns=["nr_energy_mu", "nr_peak_mw", "india_energy_mu", "india_peak_mw", "haryana_energy_mu",
+                              "up_energy_mu", "punjab_energy_mu", "rajasthan_energy_mu"])
+    path = tmp_path / "r.csv"
+    r.to_csv(path)
+    monkeypatch.setattr(v, "REGIONAL_CSV", path)
+    before = pd.concat(v.regional(idx).values(), axis=1)
+    r.loc["2024-01-06":] *= 3  # change day d=6 Jan and everything after it
+    r.to_csv(path)
+    after = pd.concat(v.regional(idx).values(), axis=1)
+    pd.testing.assert_frame_equal(before.loc[:"2024-01-06"], after.loc[:"2024-01-06"])

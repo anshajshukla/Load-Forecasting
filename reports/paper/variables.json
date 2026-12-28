@@ -1,0 +1,172 @@
+{
+ "days": 3283,
+ "base_mape": 2.599519326650617,
+ "candidates": [
+  {
+   "group": "Heat shape (cooling degree hours, hours above 35 \u00b0C, afternoon and night temperature)",
+   "columns": [
+    "cdh24",
+    "cdh30",
+    "hours_above_35",
+    "t_afternoon",
+    "t_night",
+    "t_evening"
+   ],
+   "mape": 2.5891229042466817,
+   "delta_pp": -0.010396422403935457,
+   "dm": 1.4045858690883053,
+   "p": 0.16023909159348199,
+   "years_better": 6,
+   "summer_delta_pp": -0.010942822728028379
+  },
+  {
+   "group": "Humid heat (wet-bulb temperature, discomfort index)",
+   "columns": [
+    "wetbulb_max",
+    "wetbulb_mean",
+    "thi_max",
+    "thi_mean",
+    "humid_hot_hours"
+   ],
+   "mape": 2.5895443632946176,
+   "delta_pp": -0.009974963355999567,
+   "dm": 1.2496892430624842,
+   "p": 0.21150219626785657,
+   "years_better": 6,
+   "summer_delta_pp": -0.01184312924229447
+  },
+  {
+   "group": "Rain timing (rain hours, afternoon rain, rain the day before)",
+   "columns": [
+    "rain_hours",
+    "rain_afternoon",
+    "rain_yday"
+   ],
+   "mape": 2.606993595679121,
+   "delta_pp": 0.007474269028503677,
+   "dm": -1.0289946356244384,
+   "p": 0.30355802186689873,
+   "years_better": 3,
+   "summer_delta_pp": -0.006476748620458661
+  },
+  {
+   "group": "Northern Region and all-India demand, yesterday",
+   "columns": [
+    "nr_energy_lag1",
+    "nr_change_lag1",
+    "india_energy_lag1",
+    "nr_peak_lag1"
+   ],
+   "mape": 2.581775002381794,
+   "delta_pp": -0.01774432426882333,
+   "dm": 1.7930579566996263,
+   "p": 0.07305570429424206,
+   "years_better": 6,
+   "summer_delta_pp": -0.04797210433606569
+  },
+  {
+   "group": "Neighbouring states' demand, yesterday (Haryana, UP, Punjab, Rajasthan)",
+   "columns": [
+    "haryana_energy_mu_lag1",
+    "up_energy_mu_lag1",
+    "punjab_energy_mu_lag1",
+    "rajasthan_energy_mu_lag1",
+    "neighbours_change_lag1"
+   ],
+   "mape": 2.5794675313007436,
+   "delta_pp": -0.020051795349873558,
+   "dm": 1.8825364608432364,
+   "p": 0.05985160163259871,
+   "years_better": 7,
+   "summer_delta_pp": -0.04768704379933242
+  },
+  {
+   "group": "Festival periods (Diwali week, Holi, Dussehra) and school vacations",
+   "columns": [
+    "diwali_week",
+    "holi_window",
+    "dussehra_window",
+    "summer_vacation",
+    "winter_vacation"
+   ],
+   "mape": 2.6101136539643015,
+   "delta_pp": 0.01059432731368437,
+   "dm": -1.7781439786445548,
+   "p": 0.07547277071437085,
+   "years_better": 1,
+   "summer_delta_pp": 0.019091837108461185
+  },
+  {
+   "group": "Day length",
+   "columns": [
+    "day_length_h"
+   ],
+   "mape": 2.5974731205466255,
+   "delta_pp": -0.0020462061039916435,
+   "dm": 0.34397555019941983,
+   "p": 0.730886709069581,
+   "years_better": 4,
+   "summer_delta_pp": -0.00022123263372408886
+  },
+  {
+   "group": "COVID lockdowns (Delhi, 2020 and 2021)",
+   "columns": [
+    "lockdown"
+   ],
+   "mape": 2.600924690762851,
+   "delta_pp": 0.0014053641122337979,
+   "dm": -0.34495493985237496,
+   "p": 0.7301503507430016,
+   "years_better": 2,
+   "summer_delta_pp": 0.006354737480561035
+  }
+ ],
+ "combined": [
+  {
+   "group": "All regional demand (Northern Region, all-India, neighbours)",
+   "mape": 2.5754187587687327,
+   "delta_pp": -0.024100567881884416,
+   "dm": 2.0655950593975163,
+   "p": 0.03894505814012913
+  },
+  {
+   "group": "All new weather variables (heat shape, humid heat, rain timing)",
+   "mape": 2.582890081820137,
+   "delta_pp": -0.01662924483048034,
+   "dm": 1.57424292879865,
+   "p": 0.11552768327412416
+  },
+  {
+   "group": "Every candidate together",
+   "mape": 2.5552834950420054,
+   "delta_pp": -0.044235831608611775,
+   "dm": 3.247407312948981,
+   "p": 0.001176338322575365
+  }
+ ],
+ "forward": [],
+ "chosen": [],
+ "final_mape": 2.599519326650617,
+ "final_by_year": {
+  "2017": 2.6105607444336645,
+  "2018": 2.490172215031343,
+  "2019": 2.4328151309695896,
+  "2020": 3.143678704088253,
+  "2021": 2.9373626392089944,
+  "2022": 2.479715496573137,
+  "2023": 2.4837143287997105,
+  "2024": 2.3728858495317318,
+  "2025": 2.445967144816925
+ },
+ "base_by_year": {
+  "2017": 2.6105607444336645,
+  "2018": 2.490172215031343,
+  "2019": 2.4328151309695896,
+  "2020": 3.143678704088253,
+  "2021": 2.9373626392089944,
+  "2022": 2.479715496573137,
+  "2023": 2.4837143287997105,
+  "2024": 2.3728858495317318,
+  "2025": 2.445967144816925
+ }
+}
