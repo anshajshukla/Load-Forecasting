@@ -10,9 +10,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - run: |
-          for u in https://grid-india.in/ https://grid-india.in/en/reports/daily-psp-report https://posoco.in/ https://posoco.in/reports/daily-reports/ https://webapi.grid-india.in/ https://report.grid-india.in/ https://www.delhisldc.org/; do
+          for u in https://delhisldc.org/grid-watch/ http://delhisldc.org/grid-watch/ https://delhisldc.org/ https://vidyutpravah.in/ https://vidyutpravah.in/state-data/delhi https://meritindia.in/ ; do
             echo "== $u"
             curl -sSL -m 40 -A "Mozilla/5.0" -o p.html -w "HTTP %{http_code}, %{size_download} bytes, final %{url_effective}\n" "$u" || echo FAILED
-            [ -s p.html ] && { grep -o "<title>[^<]*" p.html | head -1; grep -oiE "(https?:)?//[a-z0-9.-]*grid-india[a-z0-9./_?=&-]*|[a-z0-9_/.-]*\.(pdf|xlsx|xls)" p.html | sort -u | head -25; }
+            [ -s p.html ] && { grep -o "<title>[^<]*" p.html | head -1; sed "s/<[^>]*>/ /g" p.html | tr -s " \n" | head -c 800; echo; grep -oiE "(src|href)=\"[^\"]*(api|json|ashx|asmx|data)[^\"]*\"" p.html | sort -u | head -20; }
             rm -f p.html
           done
